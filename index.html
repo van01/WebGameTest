@@ -3,84 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>VamSer - Vampire Survivors HTML Lite</title>
-        <link rel="stylesheet" href="./styles.css">
+    <meta name="theme-color" content="#060d1a">
+    <title>VamSer</title>
+    <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-    <div id="game-container" role="application" aria-label="뱀파이어 서바이벌 게임 화면" tabindex="0">
-        <div id="timer" aria-live="off">00:00</div>
-        <div id="version-badge" aria-label="게임 버전">v1.3.0</div>
-        <button id="fullscreen-toggle" type="button" aria-label="전체화면 전환">전체화면</button>
-        <div id="ui" aria-label="게임 상태 정보">
-            <div style="width: 30%;">
-                <div id="xp-progress" class="bar-container" role="progressbar" aria-label="경험치 바" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="xp-bar"></div></div>
-                <div id="hp-progress" class="bar-container" role="progressbar" aria-label="체력 바" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="hp-bar"></div></div>
-                <div class="stats" aria-live="polite">LV. <span id="level">1</span> | KILLS: <span id="score">0</span></div>
-            </div>
-            <div class="stats" style="text-align: right; color:#aaa; font-size: 18px;">
-                보스 출현: 30초, 60초<br>웨이브: 20초, 45초, 75초
-            </div>
-        </div>
-
-        <div id="title-modal" role="dialog" aria-modal="true" aria-labelledby="title-main" tabindex="-1">
-            <h1 id="title-main" class="title-main">VAMSER</h1>
-            <p class="title-sub">밤의 군세에서 생존하고 최종 보스를 처치하세요</p>
-            <div class="guide-box">
-                이동: 마우스 추적 / WASD / 방향키 / 모바일 조이스틱<br>
-                성장: 보석 획득 후 레벨업/아르카나/진화 선택 (1, 2, 3 키 가능)<br>
-                목표: 모드별 생존, 보스 처치, 해금 및 컬렉션 완성
-            </div>
-            <div class="mode-row">
-                <label for="character-select">캐릭터</label>
-                <select id="character-select" aria-label="캐릭터 선택"></select>
-                <label for="stage-select">스테이지</label>
-                <select id="stage-select" aria-label="스테이지 선택"></select>
-                <label for="mode-select">모드</label>
-                <select id="mode-select" aria-label="게임 모드 선택">
-                    <option value="normal">Normal</option>
-                    <option value="hyper">Hyper</option>
-                    <option value="endless">Endless</option>
-                    <option value="adventure">Adventure</option>
-                </select>
-            </div>
-            <div id="meta-panel" class="meta-panel" aria-live="polite"></div>
-            <div class="secret-row">
-                <input id="secret-input" type="text" placeholder="비밀 코드 입력" maxlength="32" aria-label="비밀 코드">
-                <button id="secret-submit" class="ui-btn secondary" type="button">비밀 해제</button>
-            </div>
-            <div class="modal-actions">
-                <button id="start-btn" class="ui-btn" type="button">게임 시작</button>
-            </div>
-        </div>
-
-        <div id="level-up-modal" role="dialog" aria-modal="true" aria-labelledby="level-up-title" tabindex="-1">
-            <h2 id="level-up-title">레벨 업!</h2>
-            <div id="skills-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
-        </div>
-
-        <div id="game-over-modal" role="dialog" aria-modal="true" aria-labelledby="end-title" tabindex="-1">
-            <h1 id="end-title" style="font-size: 60px; margin: 0; color: #ff5252;">GAME OVER</h1>
-            <p id="end-subtitle" style="font-size: 24px; margin: 0; color: #c5d4e5;">이번 원정 결과</p>
-            <div class="result-stats">
-                <div>생존 시간: <strong id="result-time">00:00</strong></div>
-                <div>처치 수: <strong id="result-kills">0</strong></div>
-                <div>최종 레벨: <strong id="result-level">1</strong></div>
-                <div>획득 무기 수: <strong id="result-weapons">1</strong></div>
-            </div>
-            <div class="modal-actions">
-                <button id="restart-btn" class="ui-btn" type="button">다시 시작</button>
-                <button id="back-title-btn" class="ui-btn secondary" type="button">타이틀로</button>
-            </div>
-        </div>
-
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+        <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="3"/></symbol>
+        <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2v15"/></symbol>
+        <symbol id="key" viewBox="0 0 24 24"><path d="m13 15-8 7-3-3 2-2 2 2-2-2 6-6a6 6 0 1 1 3 4Z"/><circle cx="16.5" cy="7.5" r="1.3"/></symbol>
+        <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2"/></symbol>
+    </svg>
+    <main id="game-container" data-screen="title" aria-label="VamSer" tabindex="-1">
         <canvas id="gameCanvas" aria-label="게임 플레이 영역"></canvas>
-        <div id="mobile-controls" aria-hidden="true">
-            <div id="joystick-base">
-                <div id="joystick-stick"></div>
+        <div id="mobile-controls" aria-hidden="true"><div id="joystick-base"><div id="joystick-stick"></div></div></div>
+        <div id="ui" aria-label="게임 상태">
+            <div class="vitals">
+                <div class="statline">Lv. <span id="level">1</span><span>처치 <b id="score">0</b></span></div>
+                <div id="hp-progress" class="bar" role="progressbar" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="hp-bar"></div></div>
+                <div id="xp-progress" class="bar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="xp-bar"></div></div>
             </div>
+            <div class="clock"><div id="timer">00:00</div><span id="goal"></span></div>
         </div>
-    </div>
+        <section id="title-modal" aria-labelledby="title-main">
+            <div class="embers" aria-hidden="true"></div>
+            <div class="wallet" aria-label="보유 골드"><span data-sprite="gold"></span><span id="gold">0</span></div>
+            <div class="menu">
+                <h1 id="title-main"><img src="./assets/vamser.svg" alt="VAMSER"></h1>
+                <div class="setup">
+                    <button id="character-select" class="setting" type="button" aria-haspopup="dialog">
+                        <span id="hero-icon"></span><span>캐릭터</span><strong></strong><svg><use href="#next"/></svg>
+                    </button>
+                    <button id="stage-select" class="setting" type="button" aria-haspopup="dialog">
+                        <span data-sprite="castle"></span><span>스테이지</span><strong></strong><svg><use href="#next"/></svg>
+                    </button>
+                    <button id="mode-select" class="setting" type="button" aria-haspopup="dialog" value="normal">
+                        <span data-sprite="swords"></span><span>모드</span><strong></strong><svg><use href="#next"/></svg>
+                    </button>
+                </div>
+                <button id="start-btn" class="primary" type="button"><span>게임 시작</span></button>
+                <nav aria-label="기타 메뉴">
+                    <button id="records" type="button"><svg><use href="#book"/></svg>원정 기록</button>
+                    <button id="secret" type="button"><svg><use href="#key"/></svg>비밀 코드</button>
+                    <button id="help-btn" type="button"><svg><use href="#help"/></svg>조작법</button>
+                </nav>
+            </div>
+            <span id="version-badge" aria-label="게임 버전"></span>
+        </section>
+        <div class="tools">
+            <button id="fullscreen-toggle" class="icon" type="button" aria-label="전체화면"><svg><use href="#expand"/></svg></button>
+            <button id="pause-btn" class="icon" type="button" aria-label="일시정지" title="일시정지 (Esc)"><svg><use href="#pause"/></svg></button>
+        </div>
 
-<script src="./game.js"></script>
+        <dialog id="panel" aria-labelledby="panel-title">
+            <button id="close-panel" class="icon" type="button" aria-label="닫기"><svg><use href="#close"/></svg></button>
+            <h2 id="panel-title"></h2>
+            <div id="options"></div>
+            <div id="meta-panel" hidden></div>
+            <form id="secret-form" hidden>
+                <input id="secret-input" type="text" placeholder="비밀 코드 입력" maxlength="32" aria-label="비밀 코드" autocomplete="off" required>
+                <button class="primary" id="secret-submit">비밀 해제</button>
+                <output id="secret-message"></output>
+            </form>
+            <div id="guide" hidden>
+                <p>키보드의 WASD나 방향키로 이동합니다. 마우스를 움직이거나 화면을 터치해 방향을 정할 수도 있습니다. 모바일에서는 왼쪽 아래 조이스틱을 드래그하세요.</p>
+                <p>무기는 자동으로 발동합니다. 보석을 모아 레벨이 오르면 원하는 능력을 누르거나 숫자키 1, 2, 3으로 선택하세요. 5레벨마다 아르카나를 고를 수 있습니다.</p>
+                <p>일시정지 버튼이나 Esc로 장비와 진화 조건을 확인하세요. 결과 화면에서 R을 누르면 다시 시작합니다.</p>
+            </div>
+        </dialog>
+        <dialog id="pause-modal" aria-labelledby="pause-title">
+            <h2 id="pause-title">일시정지</h2>
+            <p id="mission"></p>
+            <div id="equipment"></div>
+            <div class="actions">
+                <button id="resume-btn" class="primary">계속하기</button>
+                <button id="quit-btn" class="secondary">원정 종료</button>
+            </div>
+        </dialog>
+        <dialog id="level-up-modal" aria-labelledby="level-up-title">
+            <h2 id="level-up-title">레벨 업</h2>
+            <div id="skills-container"></div>
+        </dialog>
+        <dialog id="game-over-modal" aria-labelledby="end-title">
+            <h2 id="end-title"></h2>
+            <p id="end-subtitle"></p>
+            <div class="results">
+                <span>생존 시간 <strong id="result-time"></strong></span>
+                <span>처치 수 <strong id="result-kills"></strong></span>
+                <span>최종 레벨 <strong id="result-level"></strong></span>
+                <span>무기 수 <strong id="result-weapons"></strong></span>
+            </div>
+            <p id="reward"></p>
+            <div id="unlocks"></div>
+            <div class="actions">
+                <button id="restart-btn" class="primary">다시 시작</button>
+                <button id="back-title-btn" class="secondary">타이틀로</button>
+            </div>
+        </dialog>
+        <div id="storage-warning" role="status" hidden>저장할 수 없어 이 탭에서만 기록이 유지됩니다.</div>
+    </main>
+    <script src="./sprites.js"></script>
+    <script src="./menu.js"></script>
+    <script src="./game.js"></script>
 </body>
 </html>

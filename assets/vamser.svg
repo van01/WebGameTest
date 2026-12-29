@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 190">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff7d1"/><stop offset=".28" stop-color="#ffecab"/>
+      <stop offset=".51" stop-color="#f8c573"/><stop offset=".52" stop-color="#d29648"/>
+      <stop offset=".88" stop-color="#ffe6a1"/><stop offset="1" stop-color="#ac571f"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#bc823e"/><stop offset=".6" stop-color="#7f270e"/><stop offset="1" stop-color="#270712"/>
+    </linearGradient>
+    <path id="type" fill-rule="evenodd" d="
+      M6 48H62L49 58 70 121 89 66 77 56H118L105 67 63 179 21 60Z
+      M92 146L104 136 134 62 140 56 173 137 183 146H139L148 137 142 121H122L116 137 124 146Z M125 111H139L132 91Z
+      M170 56H207L231 109 255 56H288L277 66V136L289 146H241L254 136V87L226 150 195 86V136L207 146H170L182 136V66Z
+      M346 53L343 85 331 69Q307 58 305 75Q303 84 326 91Q357 101 348 128Q340 152 301 145L288 150 290 116 303 131Q321 140 328 131Q337 119 310 109Q277 98 288 72Q296 51 334 57Z
+      M350 56H416L419 81 403 68H384V94H398L407 85V115L398 106H384V134H405L421 119 417 146H350L361 136V66Z
+      M419 48H469Q505 48 505 76Q505 96 481 103L508 151 518 170 484 151 460 106H456V135L468 146H419L432 135V59Z M456 60V94H461Q481 94 481 76Q481 60 461 60Z"/>
+    <g id="wing">
+      <path d="M250 24Q214 4 133 16 174 17 195 33 198 26 220 38 222 33 246 41L254 49Z" fill="url(#gold)"/>
+      <path d="M247 29Q223 17 177 17L215 23 212 27 238 31 235 33 251 40" fill="#813815"/>
+      <path d="M95 171L239 165 246 170 239 175Z" fill="url(#gold)"/>
+      <path d="M117 164L217 157 233 160Z" fill="#ab652d"/>
+      <path d="M241 17L260 1 260 54 242 34 236 13Z" fill="url(#gold)"/>
+    </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(520) scale(-1 1)"/>
+  <path d="M260 6L277 21 260 49 243 21Z M260 156L274 170 260 185 246 170Z" fill="#360b0d" stroke="#fed580" stroke-width="2"/>
+  <path d="M260 10L273 22 260 43 247 22Z M260 160L270 170 260 181 250 170Z" fill="#ac1719"/>
+  <path d="M260 10L273 22H247Z M260 160L270 170H250Z" fill="#fa4841"/>
+  <path d="M260 10L247 22 258 20Z M260 160L250 170 258 168Z" fill="#ffd8a0"/>
+  <use href="#type" stroke="#170511" stroke-width="9" stroke-linejoin="round" transform="translate(0 5)"/>
+  <use href="#type" fill="url(#edge)" stroke="#7b2616" stroke-width="4" transform="translate(0 4)"/>
+  <use href="#type" fill="url(#gold)" stroke="#753817" stroke-width="3"/>
+  <use href="#type" fill="url(#gold)" stroke="#fff1ad" stroke-width="1"/>
+</svg>
