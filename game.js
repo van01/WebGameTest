@@ -1,6 +1,6 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const GAME_VERSION = 'v1.4.0';
+const GAME_VERSION = 'v1.5.0';
 const versionBadgeEl = document.getElementById('version-badge');
 const fullscreenToggleBtn = document.getElementById('fullscreen-toggle');
 if (versionBadgeEl) versionBadgeEl.textContent = GAME_VERSION;
@@ -75,6 +75,9 @@ const scoreEl = document.getElementById('score');
 const timerEl = document.getElementById('timer');
 const levelModal = document.getElementById('level-up-modal');
 const skillsContainer = document.getElementById('skills-container');
+const reelActions = document.getElementById('reel-actions');
+const stopReelsBtn = document.getElementById('stop-reels');
+const reelHint = document.getElementById('reel-hint');
 const gameOverModal = document.getElementById('game-over-modal');
 const startBtn = document.getElementById('start-btn');
 const restartBtn = document.getElementById('restart-btn');
@@ -563,16 +566,85 @@ function applyEvolution(evoId) {
     spawnDamageText(player.x, player.y - 40, evo.name, '#9fffd0');
 }
 
-function showChoices(title, choices, onChoose) {
+function buildReel(button, choice, index) {
+    button.className = 'reel';
+    const windowEl = label('span', '');
+    windowEl.className = 'reel-window';
+    windowEl.setAttribute('aria-hidden', 'true');
+    const strip = label('span', '');
+    strip.className = 'reel-strip';
+    strip.append(pixelIcon('skill-' + choice.id));
+    windowEl.append(strip);
+    const caption = label('span', '');
+    caption.className = 'reel-caption';
+    const name = choice.id === 'heal' ? '고기' : choice.name;
+    caption.append(label('strong', name));
+    if (choice.rank || choice.id === 'heal') {
+        caption.append(label('b', choice.rank ? 'Lv.' + choice.rank : '소모품'));
+    }
+    caption.append(label('small', choice.desc));
+    button.append(windowEl, caption, label('kbd', String(index + 1)));
+}
+
+function spinReels(pool) {
+    const strips = skillsContainer.querySelectorAll('.reel-strip');
+    const buttons = [...skillsContainer.children];
+    const spins = [];
+    const finish = () => {
+        for (const spin of spins) spin.cancel();
+        for (const strip of strips) strip.replaceChildren(strip.firstElementChild);
+        levelModal.classList.remove('spinning');
+        stopReelsBtn.hidden = true;
+        stopReelsBtn.onclick = null;
+        for (const button of buttons) button.disabled = false;
+        reelHint.textContent = '하나를 선택하세요';
+        buttons[0].focus({ preventScroll: true });
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
+        finish();
+        return;
+    }
+    levelModal.classList.add('spinning');
+    reelHint.textContent = '';
+    stopReelsBtn.hidden = false;
+    stopReelsBtn.onclick = finish;
+    stopReelsBtn.focus({ preventScroll: true });
+    // The first symbol is the actual pick. The remaining strip is purely visual.
+    strips.forEach((strip, index) => {
+        const steps = 8 + index * 2;
+        for (let i = 0; i < steps; i++) {
+            strip.append(pixelIcon('skill-' + pool[(i + index * 3) % pool.length].id));
+        }
+        const spin = strip.animate([
+            { transform: 'translateY(-' + steps * 100 + '%)' },
+            { transform: 'translateY(6%)', offset: 0.9, easing: 'ease-out' },
+            { transform: 'translateY(0)' }
+        ], { duration: 660 + index * 230, easing: 'cubic-bezier(.24,.4,.46,1)' });
+        spin.onfinish = () => {
+            if (!levelModal.classList.contains('spinning') || !strip.isConnected) return;
+            buttons[index].classList.add('landed');
+            if (index === strips.length - 1) finish();
+        };
+        spins.push(spin);
+    });
+}
+
+function showChoices(title, choices, onChoose, reelPool = null) {
     suspend('choice');
     document.getElementById('level-up-title').textContent = title;
+    levelModal.classList.toggle('slot-machine', !!reelPool);
+    reelActions.hidden = !reelPool;
     skillsContainer.replaceChildren();
     choices.forEach((choice, i) => {
         const button = document.createElement('button');
-        button.className = 'skill-btn';
-        const name = label('span', choice.name);
-        name.append(label('small', choice.desc));
-        button.append(name, label('kbd', String(i + 1)));
+        if (reelPool) {
+            buildReel(button, choice, i);
+        } else {
+            button.className = 'skill-btn';
+            const name = label('span', choice.name + (choice.rank ? ' · Lv.' + choice.rank : ''));
+            name.append(label('small', choice.desc));
+            button.append(name, label('kbd', String(i + 1)));
+        }
         button.onclick = () => {
             if (!levelModal.open || !button.isConnected) return;
             levelModal.close();
@@ -582,8 +654,13 @@ function showChoices(title, choices, onChoose) {
         };
         skillsContainer.append(button);
     });
+    if (reelPool) {
+        stopReelsBtn.hidden = false;
+        for (const button of skillsContainer.children) button.disabled = true;
+    }
     levelModal.showModal();
-    skillsContainer.firstElementChild.focus();
+    if (reelPool) spinReels(reelPool);
+    else skillsContainer.firstElementChild.focus();
 }
 
 function takeThree(pool) {
@@ -927,6 +1004,13 @@ window.addEventListener('keydown', e => {
         return;
     }
     if (levelModal.open) {
+        if (levelModal.classList.contains('spinning')) {
+            if ([' ', 'enter', '1', '2', '3'].includes(key)) {
+                e.preventDefault();
+                if (!e.repeat) stopReelsBtn.click();
+            }
+            return;
+        }
         if (!e.repeat && ['1','2','3'].includes(key)) skillsContainer.children[Number(key) - 1]?.click();
         return;
     }
@@ -1072,7 +1156,7 @@ function triggerLevelUpUI() {
     if (level && level % 5 === 0) {
         const cards = ARCANA_DB.filter(arc => metaState.unlockedArcanas.includes(arc.id) && !hasArcana(arc.id));
         if (cards.length) {
-            showChoices('아르카나 선택 · Lv.' + level, takeThree(cards), applyArcana);
+            showChoices('아르카나 선택 · Lv.' + level, takeThree([...cards]), applyArcana, cards);
             return;
         }
     }
@@ -1081,7 +1165,7 @@ function triggerLevelUpUI() {
         if (skill.id === 'heal') continue;
         const rank = weapons[skill.id]?.level ?? skill.level;
         if (rank >= skill.maxLevel) continue;
-        available.push({ ...skill, name: skill.name + ' · Lv.' + (rank + 1) });
+        available.push({ ...skill, rank: rank + 1 });
     }
     if (!available.length) {
         applyLimitBreakBonus();
@@ -1090,7 +1174,7 @@ function triggerLevelUpUI() {
         return;
     }
     if (player.hp < player.maxHp) available.push(skillDB.find(s => s.id === 'heal'));
-    showChoices(level ? '레벨 업 · Lv.' + level : '보물 상자', takeThree(available), applySkill);
+    showChoices(level ? '레벨 업 · Lv.' + level : '보물 상자', takeThree([...available]), applySkill, level ? available : null);
 }
 
 function applySkill(id) {

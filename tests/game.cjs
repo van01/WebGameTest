@@ -59,13 +59,50 @@ async function run(browser) {
     for (const level of [2, 3, 4]) {
         assert.equal(await page.innerText('#level-up-title'), '레벨 업 · Lv.' + level);
         assert.equal(await page.innerText('#level'), String(level));
+        const reels = page.locator('.reel');
+        const picks = await reels.locator('strong').allTextContents();
+        assert.equal(new Set(picks).size, 3);
+        if (level === 2) {
+            assert.equal(await page.locator('.reel:disabled').count(), 3);
+            assert.equal(await page.locator('.reel-strip .sprite').count() > 3, true);
+            await page.waitForSelector('.reel.landed');
+            await page.waitForSelector('.reel:enabled');
+            assert.equal(await page.locator('.reel.landed').count(), 3);
+        } else if (level === 3) {
+            await tap('#stop-reels');
+        } else {
+            await press('Space');
+        }
+        assert.equal(await page.locator('.reel:enabled').count(), 3);
+        assert.equal(await page.locator('.reel-strip .sprite').count(), 3);
+        assert.deepEqual(await reels.locator('strong').allTextContents(), picks);
+        assert.equal(await page.evaluate(() => gameTime), choiceTime);
+        assert.equal(await page.evaluate(() => player.hp), 95);
         await press('1');
+        assert.equal(await page.evaluate(name => {
+            const skill = skillDB.find(s => s.name === name);
+            return !!(weapons[skill.id]?.level ?? skill.level);
+        }, picks[0]), true);
     }
     assert.equal(await page.innerText('#level-up-title'), '아르카나 선택 · Lv.5');
+    await press('2');
+    await screen('choice');
+    assert.equal(await page.evaluate(() => selectedArcanas.length), 0);
     assert.equal(await page.evaluate(() => gameTime), choiceTime);
     await page.locator('#skills-container button').filter({ hasText: '강철 의지' }).tap();
     await screen('playing');
     assert.equal(await page.evaluate(() => player.hp), 120);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+        enemies.length = 0;
+        gems.push({ x: player.x, y: player.y, value: player.nextXp, size: 6 });
+    });
+    await screen('choice');
+    assert.equal(await page.locator('.reel:enabled').count(), 3);
+    assert.equal(await page.isVisible('#stop-reels'), false);
+    await page.locator('.reel').last().tap();
+    await screen('playing');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => {
         enemies.length = 0;
         weapons.wand.level = 5;
@@ -74,6 +111,7 @@ async function run(browser) {
     });
     await screen('choice');
     assert.match(await page.innerText('#level-up-title'), /진화/);
+    assert.equal(await page.locator('.reel').count(), 0);
     await tap('#skills-container button');
     await screen('playing');
     assert.equal(await page.evaluate(() => weapons.wand.evolved), true);

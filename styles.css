@@ -154,6 +154,122 @@ h2 { font-size: clamp(24px, 3.3vw, 32px); color: var(--gold); text-shadow: 0 3px
 .option em, .skill-btn kbd { margin-left: auto; color: var(--gold); font-size: 14px; white-space: nowrap; font-style: normal; }
 .option em { font-size: 14px; }
 .skill-btn kbd { font-family: Menlo, monospace; padding: 3px 7px; border: 1px solid var(--line); border-radius: 3px; }
+.slot-machine {
+    --symbol: clamp(56px, 13vw, 92px);
+    width: min(618px, calc(100vw - var(--edge) - var(--right)));
+    padding: 24px 22px 12px;
+    background: radial-gradient(ellipse at top, #642129, #2a111d 58%, #130e19);
+    border-color: #ffd784;
+    box-shadow: inset 0 0 0 3px #5a2d14, inset 0 0 0 5px #bf8140, inset 0 0 28px #06030b, 0 14px 50px #000c;
+}
+.slot-machine h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    color: #ffe5a1;
+    text-shadow: 0 3px #651d0b, 0 0 16px #ff872847;
+}
+.slot-machine h2::before, .slot-machine h2::after {
+    content: "";
+    flex: 1;
+    height: 12px;
+    background: radial-gradient(circle, #fff6af 2px, #e5993e 3px, transparent 4px) center / 18px 12px repeat-x;
+    filter: drop-shadow(0 0 4px #ef6e26);
+}
+.slot-machine #skills-container {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    background: #100915;
+    border: 2px solid #b0783f;
+    border-radius: 6px;
+    padding: 6px;
+    gap: 6px;
+    box-shadow: 0 2px #ecac5a4d, 0 -2px #200812;
+}
+.reel {
+    border: 1px solid #917355;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    background: linear-gradient(#283650, #0a1222);
+}
+.reel-window {
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(#665238, #d0a66b 9%, #ffefc2 35%, #fff0cc 48%, #f4d9a4 68%, #c69a64 91%, #5e482f);
+    box-shadow: inset 0 0 0 2px #34221855, inset 0 0 12px #34180780;
+    border-bottom: 2px solid #d19b59;
+}
+.reel-window::before, .reel-window::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    border: 6px solid transparent;
+    border-left: 8px solid #8b2c22;
+}
+.reel-window::after { left: auto; right: 0; transform: scaleX(-1); }
+.reel-strip { height: calc(var(--symbol) * 1.42); }
+.reel-strip .sprite {
+    height: 100%;
+    width: var(--symbol);
+    object-fit: contain;
+    filter: drop-shadow(0 2px 0 #492a1f9c) drop-shadow(0 0 1px #210a06);
+}
+.reel-caption { padding: 14px 7px 8px; flex: 1; }
+.reel-caption strong { display: block; color: var(--paper); font-size: 18px; }
+.reel-caption b { display: block; margin-top: 4px; font-size: 14px; color: var(--gold); }
+.reel-caption small { display: block; margin-top: 8px; color: #ced9e8; font-size: 14px; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+.reel kbd {
+    margin: 0 auto 13px;
+    border: 1px solid #937e5b;
+    border-radius: 4px;
+    background: var(--ink);
+    padding: 3px 8px;
+    color: var(--gold);
+}
+.reel:focus-visible, .reel:enabled:hover { border-color: #ffe09b; background: linear-gradient(#503344, #32151b); }
+.spinning .reel:not(.landed) .reel-caption, .spinning kbd { visibility: hidden; }
+.spinning .reel:not(.landed)::after {
+    content: "?";
+    position: absolute;
+    top: calc(50% + var(--symbol) * .71);
+    align-self: center;
+    transform: translateY(-50%);
+    font: bold 32px Georgia, serif;
+    color: #b99c6b;
+    text-shadow: 0 3px 0 #0c0d1a;
+}
+.reel { position: relative; }
+.spinning .reel:not(.landed) .reel-window { filter: brightness(.85); }
+.landed .reel-window { animation: land .24s ease-out; }
+@keyframes land { from { filter: brightness(1.4); } }
+#reel-actions { display: grid; place-items: center; height: 48px; font-size: 15px; color: var(--gold); }
+#stop-reels { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0 0 26px; display: grid; align-items: end; font-weight: bold; }
+#stop-reels:focus-visible { outline-offset: -7px; }
+@media (pointer: coarse), (max-width: 510px) { .reel kbd { display: none; } }
+@media (max-width: 510px), (max-height: 450px) {
+    dialog.slot-machine { padding: 15px 10px 4px; }
+    .slot-machine #skills-container { padding: 4px; gap: 4px; }
+    .slot-machine h2 { font-size: 21px; gap: 7px; margin-bottom: 10px; }
+    .reel-caption { padding: 10px 4px; }
+    .reel-caption strong { font-size: 15px; }
+    .reel-caption small, .reel-caption b { font-size: 13px; }
+    #stop-reels { padding-bottom: 17px; }
+    #reel-actions { font-size: 14px; }
+}
+@media (max-height: 450px) {
+    .slot-machine { --symbol: 48px; }
+    .reel kbd { display: none; }
+    .reel-caption { padding: 6px; }
+    .reel-caption small { margin-top: 4px; }
+}
 #guide, #equipment, #meta-panel { text-align: left; }
 #guide p, #mission, #end-subtitle { margin: 12px 0; line-height: 1.65; color: #d4deeb; }
 #secret-form { display: grid; gap: 15px; }
