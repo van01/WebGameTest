@@ -17,8 +17,23 @@ async function run(browser) {
     const screen = name => page.waitForSelector('[data-screen="' + name + '"]');
     const tap = selector => page.tap(selector);
     const press = key => page.keyboard.press(key);
+    // Observe real decoded sources without replacing browser audio playback.
+    await page.addInitScript(() => {
+        window.cues = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+            start.apply(this, args);
+            const cue = { type: this.loop ? 'roll' : 'lock', ended: false };
+            this.addEventListener('ended', () => { cue.ended = true; });
+            window.cues.push(cue);
+        };
+    });
+    const cues = () => page.evaluate(() => window.cues.map(cue => cue.type));
     await page.goto(pathToFileURL(resolve(__dirname, '..', 'index.html')).href);
 
+    await tap('.tools .sound-toggle');
+    await page.reload();
+    assert.equal(await page.getAttribute('.tools .sound-toggle', 'aria-pressed'), 'false');
     await tap('#records');
     assert.match(await page.innerText('#meta-panel'), /무기\s*0 \/ 9/);
     await tap('#close-panel');
@@ -40,6 +55,9 @@ async function run(browser) {
     assert.equal(await page.evaluate(() => selectedStageId), 'library');
 
     await tap('#pause-btn');
+    assert.equal(await page.getAttribute('#pause-modal .sound-toggle', 'aria-pressed'), 'false');
+    await tap('#pause-modal .sound-toggle');
+    assert.equal(await page.getAttribute('.tools .sound-toggle', 'aria-pressed'), 'true');
     const frozen = await page.evaluate(() => gameTime);
     await page.waitForTimeout(550);
     assert.equal(await page.evaluate(() => gameTime), frozen);
@@ -68,6 +86,7 @@ async function run(browser) {
             await page.waitForSelector('.reel.landed');
             await page.waitForSelector('.reel:enabled');
             assert.equal(await page.locator('.reel.landed').count(), 3);
+            assert.deepEqual(await cues(), ['roll', 'lock', 'lock', 'lock']);
         } else if (level === 3) {
             await tap('#stop-reels');
         } else {
@@ -78,6 +97,9 @@ async function run(browser) {
         assert.deepEqual(await reels.locator('strong').allTextContents(), picks);
         assert.equal(await page.evaluate(() => gameTime), choiceTime);
         assert.equal(await page.evaluate(() => player.hp), 95);
+        if (level > 2) assert.deepEqual(await cues(), ['roll', 'lock']);
+        await page.waitForFunction(() => window.cues[0].ended);
+        await page.evaluate(() => { window.cues.length = 0; });
         await press('1');
         assert.equal(await page.evaluate(name => {
             const skill = skillDB.find(s => s.name === name);
@@ -87,6 +109,7 @@ async function run(browser) {
     assert.equal(await page.innerText('#level-up-title'), '아르카나 선택 · Lv.5');
     await press('2');
     await screen('choice');
+    assert.deepEqual(await cues(), ['roll', 'lock']);
     assert.equal(await page.evaluate(() => selectedArcanas.length), 0);
     assert.equal(await page.evaluate(() => gameTime), choiceTime);
     await page.locator('#skills-container button').filter({ hasText: '강철 의지' }).tap();
@@ -100,6 +123,7 @@ async function run(browser) {
     await screen('choice');
     assert.equal(await page.locator('.reel:enabled').count(), 3);
     assert.equal(await page.isVisible('#stop-reels'), false);
+    assert.deepEqual(await cues(), ['roll', 'lock', 'lock']);
     await page.locator('.reel').last().tap();
     await screen('playing');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -111,11 +135,21 @@ async function run(browser) {
     });
     await screen('choice');
     assert.match(await page.innerText('#level-up-title'), /진화/);
+    assert.deepEqual(await cues(), ['roll', 'lock', 'lock']);
     assert.equal(await page.locator('.reel').count(), 0);
     await tap('#skills-container button');
     await screen('playing');
     assert.equal(await page.evaluate(() => weapons.wand.evolved), true);
     await press('Escape');
+    await tap('#pause-modal .sound-toggle');
+    await tap('#resume-btn');
+    await page.evaluate(() => gainXp(player.nextXp));
+    await screen('choice');
+    await press('Space');
+    assert.deepEqual(await cues(), ['roll', 'lock', 'lock']);
+    await press('1');
+    await press('Escape');
+    console.log('PASS slot audio, fast stop, reduced motion, mute preference');
     await tap('#quit-btn');
     await tap('#back-title-btn');
     console.log('PASS save, secret, pause, queued levels, arcana, evolution');

@@ -1,6 +1,6 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const GAME_VERSION = 'v1.5.0';
+const GAME_VERSION = 'v1.5.1';
 const versionBadgeEl = document.getElementById('version-badge');
 const fullscreenToggleBtn = document.getElementById('fullscreen-toggle');
 if (versionBadgeEl) versionBadgeEl.textContent = GAME_VERSION;
@@ -228,6 +228,7 @@ const skillDB = [
 
 function getDefaultMetaState() {
     return {
+        soundEnabled: true,
         gold: 0,
         totalKills: 0,
         bestTime: 0,
@@ -336,6 +337,26 @@ function getStageById(id) {
 metaState = loadMetaState();
 tryUnlockProgression();
 saveMetaState();
+
+const soundButtons = document.querySelectorAll('.sound-toggle');
+function refreshSoundButtons() {
+    const enabled = metaState.soundEnabled;
+    for (const button of soundButtons) {
+        button.setAttribute('aria-pressed', String(enabled));
+        button.title = enabled ? '효과음 끄기' : '효과음 켜기';
+        button.querySelector('use').setAttribute('href', enabled ? '#volume-on' : '#volume-off');
+    }
+}
+for (const button of soundButtons) {
+    button.onclick = () => {
+        metaState.soundEnabled = !metaState.soundEnabled;
+        if (metaState.soundEnabled) reelAudio.prepare();
+        else reelAudio.silence();
+        refreshSoundButtons();
+        saveMetaState();
+    };
+}
+refreshSoundButtons();
 
 function formatTime(totalSeconds) {
     const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
@@ -591,6 +612,7 @@ function spinReels(pool) {
     const buttons = [...skillsContainer.children];
     const spins = [];
     const finish = () => {
+        reelAudio.land(true);
         for (const spin of spins) spin.cancel();
         for (const strip of strips) strip.replaceChildren(strip.firstElementChild);
         levelModal.classList.remove('spinning');
@@ -604,6 +626,7 @@ function spinReels(pool) {
         finish();
         return;
     }
+    reelAudio.spin();
     levelModal.classList.add('spinning');
     reelHint.textContent = '';
     stopReelsBtn.hidden = false;
@@ -624,6 +647,7 @@ function spinReels(pool) {
             if (!levelModal.classList.contains('spinning') || !strip.isConnected) return;
             buttons[index].classList.add('landed');
             if (index === strips.length - 1) finish();
+            else reelAudio.land(false);
         };
         spins.push(spin);
     });
@@ -750,6 +774,7 @@ function suspend(screen) {
 
 function resumeGame() {
     if (gameOver || !gameStarted || frameId !== null) return;
+    reelAudio.prepare();
     if (gameContainer.dataset.screen === 'choice') invulnerableUntil = gameTime + 0.65;
     gameContainer.dataset.screen = 'playing';
     clearInput();
@@ -991,7 +1016,11 @@ gameOverModal.oncancel = event => {
     openTitle();
 };
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseGame();
+    if (document.hidden) {
+        reelAudio.silence();
+        if (levelModal.classList.contains('spinning')) stopReelsBtn.click();
+        pauseGame();
+    }
 });
 window.addEventListener('blur', clearInput);
 

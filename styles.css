@@ -36,6 +36,7 @@ button svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.9;
 #game-container { height: 100vh; height: 100dvh; overflow: hidden; }
 #gameCanvas { touch-action: none; }
 #game-container:not([data-screen=title]) #title-modal,
+#game-container:not([data-screen=title]) .tools .sound-toggle,
 #game-container:not([data-screen=playing]) :is(#mobile-controls, #pause-btn),
 [data-screen=title] :is(#gameCanvas, #ui),
 [data-screen=result] #ui { display: none; }
@@ -64,6 +65,7 @@ h1 img { display: block; width: 100%; filter: drop-shadow(0 5px 8px #000c); }
     gap: 9px;
 }
 .tools { right: var(--right); }
+#pause-modal .sound-toggle { position: absolute; top: 10px; right: 10px; }
 .wallet { left: calc(var(--edge) + 6px); font: bold 20px Georgia, serif; color: var(--gold); height: 44px; text-shadow: 0 2px 3px #000; }
 .wallet canvas { width: 28px; height: 28px; }
 .icon { background: #060f1ce6; border: 1px solid var(--line); color: var(--gold); width: 44px; display: grid; place-items: center; border-radius: 6px; }
@@ -347,7 +349,7 @@ h2 { font-size: clamp(24px, 3.3vw, 32px); color: var(--gold); text-shadow: 0 3px
     .setting { height: 44px; font-size: 14px; }
     .setting .sprite { width: 32px; height: 32px; }
     nav button { font-size: 13px; }
-    .wallet { left: auto; right: calc(var(--right) + 57px); background: #070e1ada; border: 1px solid var(--line); padding: 0 10px; border-radius: 5px; }
+    .wallet { left: auto; right: calc(var(--right) + 106px); background: #070e1ada; border: 1px solid var(--line); padding: 0 10px; border-radius: 5px; }
     #version-badge { left: auto; right: var(--right); }
     .primary { height: 46px; }
 }
